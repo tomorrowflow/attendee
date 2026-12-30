@@ -41,10 +41,28 @@ class BotVideoOutputStream {
         // This is our *source* video track; we will CLONE it for callers.
         const videoTracks = sourceVideoStream.getVideoTracks();
         this.sourceVideoTrack = videoTracks[0] || null;
+        this.clonedVideoTracks = [];
 
         this.videoElement = null;
         this.videoRafId = null;
         this.videoAudioSource = null;
+    }
+
+    cloneVideoTrack() {
+        const clone = this.sourceVideoTrack.clone();
+        clone.contentHint = this.sourceVideoTrack.contentHint;
+        this.clonedVideoTracks = this.clonedVideoTracks.filter((track) => track.readyState === "live");
+        this.clonedVideoTracks.push(clone);
+        return clone;
+    }
+
+    // WebRTC treats the track like a webcam by default: it starts with a low resolution, to
+    // keep the motion smooth, and hardly ever raises it for an image that does not move.
+    // With "detail" it always sends the full resolution.
+    _setContentHint(hint) {
+        for (const track of [this.sourceVideoTrack, ...this.clonedVideoTracks]) {
+            if (track) track.contentHint = hint;
+        }
     }
 
     /**
@@ -82,11 +100,13 @@ class BotVideoOutputStream {
             this.canvas.height = this.canvasHeightForImage;
             this.imageDrawParams = this.calculateImageDrawParamsForLetterBoxing(this.imageToDraw.width, this.imageToDraw.height);
             this.canvasCtx.drawImage(this.imageToDraw, this.imageDrawParams.offsetX, this.imageDrawParams.offsetY, this.imageDrawParams.width, this.imageDrawParams.height);
-            // Set up an interval that redraws the image every 1000ms. Needed to work in Teams.
+            this._setContentHint("detail");
+            // Set up an interval that redraws the image every 100ms. Needed to work in Teams, and to
+            // get a sharp image quickly, because every frame improves it.
             if (!this.imageRedrawInterval) {
                 this.imageRedrawInterval = setInterval(() => {
                     this.canvasCtx.drawImage(this.imageToDraw, this.imageDrawParams.offsetX, this.imageDrawParams.offsetY, this.imageDrawParams.width, this.imageDrawParams.height);
-                }, 1000);
+                }, 100);
             }
             this.ensureInputOn();
 
@@ -361,6 +381,7 @@ class BotVideoOutputStream {
         if (this.imageRedrawInterval) {
             clearInterval(this.imageRedrawInterval);
             this.imageRedrawInterval = null;
+            this._setContentHint("");
         }
     }
 
@@ -648,7 +669,7 @@ class BotOutputManager {
 
             if (needVideo && self.webcamVideoOutputStream.sourceVideoTrack) {
                 // Clone from the source so app-level stop() doesn't kill our source. Otherwise this won't work in Teams.
-                const videoClone = self.webcamVideoOutputStream.sourceVideoTrack.clone();
+                const videoClone = self.webcamVideoOutputStream.cloneVideoTrack();
                 stream.addTrack(videoClone);
             }
 
