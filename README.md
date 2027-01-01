@@ -1,3 +1,12 @@
+> [!IMPORTANT]
+> **This is a modified version of [Attendee](https://github.com/attendee-labs/attendee)**, made for [Quiet Guest](https://github.com/tomorrowflow/quiet-guest), which uses it to join and record online meetings. It is not maintained or endorsed by Attendee Labs. For anything else, use the [original](https://github.com/attendee-labs/attendee).
+>
+> Changed since December 2026:
+> - The picture of the bot is sent in full resolution (`bots/web_bot_adapter/shared_chromedriver_payload.js`).
+> - On the branch [`arm64`](https://github.com/tomorrowflow/attendee/tree/arm64), the image can also be built for ARM (`Dockerfile.multiarch`, `requirements.txt`).
+>
+> Attendee is copyright (c) 2025 Attendee Labs, LLC. This version is under the same [Elastic License 2.0](LICENSE), which does not allow offering it to others as a hosted or managed service. Please report problems with Quiet Guest [there](https://github.com/tomorrowflow/quiet-guest/issues), not to Attendee.
+
 <div align="center">
 <img src="static/images/logo_black_white.svg" width="300" alt="Attendee Logo">
 </div>
