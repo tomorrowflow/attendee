@@ -3,7 +3,7 @@
 >
 > Changed since December 2026:
 > - The picture of the bot is sent in full resolution (`bots/web_bot_adapter/shared_chromedriver_payload.js`).
-> - On the branch [`arm64`](https://github.com/tomorrowflow/attendee/tree/arm64), the image can also be built for ARM (`Dockerfile.multiarch`, `requirements.txt`).
+> - The image can also be built for ARM, like in a Mac with Apple silicon (`Dockerfile.multiarch`, `requirements.txt`).
 >
 > Attendee is copyright (c) 2025 Attendee Labs, LLC. This version is under the same [Elastic License 2.0](LICENSE), which does not allow offering it to others as a hosted or managed service. Please report problems with Quiet Guest [there](https://github.com/tomorrowflow/quiet-guest/issues), not to Attendee.
 
